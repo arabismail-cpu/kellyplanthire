@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigChange | Kelly Plant Hire Follow Up</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- React and Babel to run JSX in the browser -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap');
+        body { 
+            font-family: 'Inter', sans-serif; 
+            -webkit-font-smoothing: antialiased;
+        }
+        .pricing-cross { 
+            text-decoration: line-through; 
+            color: #94a3b8; 
+            font-style: italic;
+        }
+        .section-block {
+            background-color: #d1d5db;
+            border: 1px solid #9ca3af;
+            border-radius: 1.5rem;
+            padding: 3rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+        }
+        /* Custom scrollbar for calculator if needed */
+        .calc-wrapper::-webkit-scrollbar { display: none; }
+        .calc-wrapper { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-white text-slate-900">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        /**
+         * Robust Icon Component for CDN usage.
+         * Refactored to avoid destructuring errors and add defensive checks.
+         */
+        const LucideIcon = ({ name, size = 24, color = "currentColor", className = "" }) => {
+            const [svg, setSvg] = React.useState("");
+
+            React.useEffect(() => {
+                if (typeof lucide === 'undefined' || !lucide.icons) return;
+
+                const kebabName = name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
+                const iconData = lucide.icons[name] || lucide.icons[kebabName];
+                
+                if (iconData && Array.isArray(iconData)) {
+                    // iconData structure: [tag, attributes, children]
+                    const attrs = iconData[1] || {};
+                    const children = iconData[2] || [];
+                    
+                    const pathStrings = children.map((child) => {
+                        if (!child || !Array.isArray(child)) return "";
+                        const childTag = child[0];
+                        const childAttrs = child[1] || {};
+                        const attrStr = Object.entries(childAttrs)
+                            .map(([k, v]) => `${k}="${v}"`)
+                            .join(' ');
+                        return `<${childTag} ${attrStr}></${childTag}>`;
+                    }).join('');
+
+                    const svgAttrs = {
+                        ...attrs,
+                        width: size,
+                        height: size,
+                        stroke: color,
+                        class: className,
+                        xmlns: "http://www.w3.org/2000/svg",
+                        "stroke-width": 2,
+                        "stroke-linecap": "round",
+                        "stroke-linejoin": "round",
+                        fill: "none"
+                    };
+                    
+                    const svgAttrStr = Object.entries(svgAttrs)
+                        .map(([k, v]) => `${k}="${v}"`)
+                        .join(' ');
+                        
+                    setSvg(`<svg ${svgAttrStr}>${pathStrings}</svg>`);
+                }
+            }, [name, size, color, className]);
+
+            return <span dangerouslySetInnerHTML={{ __html: svg }} className="inline-flex items-center justify-center leading-none" />;
+        };
+
+        const SectionTitle = ({ children }) => (
+            <div className="flex flex-col items-center mb-8">
+                <h2 className="text-2xl md:text-4xl font-black text-[#00173d] text-center uppercase tracking-tight">{children}</h2>
+                <hr className="w-24 border-t-4 border-[#00abeb] mt-6" />
+            </div>
+        );
+
+        const App = () => {
+            const bigChangeLogo = "https://cdn.prod.website-files.com/652cf498161daabd6b40ba1b/67ab22b71528288604bc325e_BigChange-Horz_RGB_EnergyBlue.svg";
+            const customerLogo = "https://www.kellyplanthire.co.uk/wp-content/uploads/2025/10/kelly-logo.png";
+            const profilePic = "https://media.licdn.com/dms/image/v2/D4E03AQGDYkjXAKUIbw/profile-displayphoto-scale_400_400/B4EZwzibgmHsAg-/0/1770391192440?e=1774483200&v=beta&t=2ZZVigFJcGF0PeWfeImDre9PRAkYazPPrVbc8b2bVlM";
+
+            const painPoints = [
+                {
+                    problem: { title: "Fragmented Systems & Data Silos", desc: "Currently managing operations across Syrinx, Sage 50, and multiple spreadsheets. This leads to double-handling of data and a lack of real-time visibility." },
+                    solution: { title: "The Single-Platform Advantage", desc: "BigChange consolidates your CRM, scheduling, tracking, and finance. As a Platinum Sage Partner, we offer seamless integration to ensure your financials are always in sync." }
+                },
+                {
+                    problem: { title: "Manual Paperwork & Timesheets", desc: "Timesheets and waste transfer notes are currently paper-based or shared via WhatsApp, leading to delays in invoicing and potential human error." },
+                    solution: { title: "Real-Time Digital Capture", desc: "Automated digital timesheets and instant waste transfer notes are generated via the JobWatch app, ensuring 100% accuracy and immediate billing capability." }
+                },
+                {
+                    problem: { title: "Complex Compliance & Inductions", desc: "Managing specific site requirements (like HS2 or Airport inductions) for 40-50 drivers is a significant administrative burden and risk factor." },
+                    solution: { title: "Intelligent Resource Matching", desc: "The system automatically flags driver certifications and vehicle attributes (e.g., HS2 induction, gully hose) to ensure only compliant resources are scheduled for specific sites." }
+                },
+                {
+                    problem: { title: "Operational Blind Spots", desc: "Tracking vehicle locations and job progress is currently disconnected from the scheduling office, making it difficult to react to on-site issues quickly." },
+                    solution: { title: "Live 360-Degree Visibility", desc: "Integrated vehicle tracking linked directly to the schedule allows you to see live job statuses (In-Progress, Completed, Issues) and provide instant customer updates." }
+                }
+            ];
+
+            const caseStudies = [
+                {
+                    title: "Acumen: Service Improvements",
+                    url: "https://www.bigchange.com/success-stories/bigchange-technology-drives-acumen-service-improvements",
+                    thumb: "https://cdn.prod.website-files.com/652e90c1583f67a8de233f2d/67da89346ee221284ad61b11_Acumen.jpeg"
+                },
+                {
+                    title: "HTF: Business Expansion",
+                    url: "https://www.bigchange.com/success-stories/htf-lifts-weight-of-business-expansion-with-bigchange",
+                    thumb: "https://cdn.prod.website-files.com/652e90c1583f67a8de233f2d/66fffeeed1b7dbeb0ea55122_65aec0a2fa251990c44015bd_655334195fe2fdddde4dfab5_BigChange_HTF_35423_1200pix.webp"
+                },
+                {
+                    title: "Sunbelt Rentals: Transformation",
+                    url: "https://www.bigchange.com/success-stories/sunbelt-rentals-transforms-business-with-bigchange-mobile-technology",
+                    thumb: "https://cdn.prod.website-files.com/652e90c1583f67a8de233f2d/67d97eceddbe6192211a1bf2_Sunbelt.webp"
+                }
+            ];
+
+            return (
+                <div className="max-w-6xl mx-auto px-6 py-12 space-y-12">
+                    
+                    {/* SECTION 1: Banner */}
+                    <header className="section-block flex flex-col items-center text-center py-16">
+                        <img src={bigChangeLogo} alt="BigChange" className="h-16 mb-10" />
+                        <h1 className="text-3xl md:text-5xl font-black text-[#00173d] uppercase tracking-tighter max-w-4xl mx-auto leading-none">
+                            Post-Meeting Executive Summary
+                        </h1>
+                        <hr className="w-32 border-t-4 border-[#00abeb] my-8" />
+                        <p className="text-xl font-bold text-slate-600 uppercase tracking-widest mb-10">Prepared for Kelly Plant Hire</p>
+                        <img src={customerLogo} alt="Kelly Plant Hire" className="h-24 object-contain" />
+                    </header>
+
+                    {/* SECTION 2: Summary */}
+                    <section className="section-block text-center">
+                        <SectionTitle>A Summary of our Conversations</SectionTitle>
+                        <div className="max-w-3xl mx-auto space-y-6 text-xl text-slate-700 leading-relaxed text-center">
+                            <p>
+                                It was a pleasure meeting with Kate, Sophie, and Helen to discuss the digital transformation of Kelly Plant Hire. 
+                                Our discussions highlighted a clear mandate: to eliminate "time-consumerising" manual spreadsheets and paper 
+                                processes in favour of a centralised, automated workflow.
+                            </p>
+                            <p>
+                                By moving away from fragmented systems like Syrinx and manual WhatsApp updates, Kelly Plant Hire will gain 
+                                unprecedented control over driver compliance, waste transfer documentation, and real-time fleet visibility.
+                            </p>
+                            <p className="font-black text-[#00173d] text-2xl pt-6">
+                                Revisit our full demonstration below:
+                            </p>
+                            <div className="relative aspect-video rounded-3xl overflow-hidden bg-black shadow-2xl border-8 border-white mt-8 mx-auto">
+                                <iframe 
+                                    src="https://copilot.clari.com/guest/sharedCall/69a9d67cfb57487792ed7f42?callId=efbbae40-5bf8-4195-8d88-d0a12a1a02d0&callTitle=BigChange%20%2F%20Kelly%20Plant%20Hire%20-%20Demonstration"
+                                    className="absolute inset-0 w-full h-full"
+                                    title="Meeting Recording"
+                                    allowFullScreen
+                                ></iframe>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* SECTION 3: Pain Points */}
+                    <section className="section-block text-center">
+                        <SectionTitle>Pain Points & The BigChange Solution</SectionTitle>
+                        <div className="grid md:grid-cols-2 gap-8 mt-12">
+                            {painPoints.map((item, idx) => (
+                                <React.Fragment key={idx}>
+                                    <div className="bg-white p-10 rounded-3xl shadow-lg border-t-8 border-red-500 flex flex-col items-center text-center">
+                                        <LucideIcon name="XCircle" size={48} color="#ef4444" className="mb-6 opacity-30" />
+                                        <h3 className="text-red-600 font-black uppercase text-sm tracking-widest mb-4">The Problem</h3>
+                                        <h4 className="text-2xl font-bold text-[#00173d] mb-4">{item.problem.title}</h4>
+                                        <p className="text-slate-600 text-lg leading-relaxed">{item.problem.desc}</p>
+                                    </div>
+                                    <div className="bg-white p-10 rounded-3xl shadow-lg border-t-8 border-emerald-500 flex flex-col items-center text-center">
+                                        <LucideIcon name="CheckCircle2" size={48} color="#10b981" className="mb-6 opacity-30" />
+                                        <h3 className="text-emerald-600 font-black uppercase text-sm tracking-widest mb-4">The Solution</h3>
+                                        <h4 className="text-2xl font-bold text-[#00173d] mb-4">{item.solution.title}</h4>
+                                        <p className="text-slate-600 text-lg leading-relaxed">{item.solution.desc}</p>
+                                    </div>
+                                </React.Fragment>
+                            ))}
+                        </div>
+                    </section>
+
+                    {/* SECTION 4: UK Support */}
+                    <section className="section-block text-center">
+                        <SectionTitle>Our Commitment to your success</SectionTitle>
+                        <div className="max-w-4xl mx-auto space-y-6 text-xl text-slate-700 leading-relaxed mb-12 text-center">
+                            <p>At BigChange, we believe in a partnership, not just a sale. This is why we have a dedicated UK-based support team and host monthly customer success events.</p>
+                            <p>Our UK-based customer support is a key differentiator. You will always speak to a BigChange employee in Leeds, with our lines manned 24/7. No call centre delays; just peace of mind.</p>
+                        </div>
+                        <div className="grid md:grid-cols-2 gap-10 max-w-4xl mx-auto">
+                            {[
+                                { id: "k5fWziwuXrI" },
+                                { id: "BkQMz8lV56o" }
+                            ].map((video, i) => (
+                                <a key={i} href={`https://www.youtube.com/watch?v=${video.id}`} target="_blank" className="group relative rounded-3xl overflow-hidden shadow-2xl aspect-video block border-4 border-white transform hover:scale-[1.02] transition-transform mx-auto w-full">
+                                    <img src={`https://img.youtube.com/vi/${video.id}/hqdefault.jpg`} className="w-full h-full object-cover" alt="Video Thumbnail" />
+                                    <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
+                                        <div className="bg-red-600 text-white w-20 h-20 rounded-full flex items-center justify-center shadow-2xl group-hover:bg-red-700 transition-colors">
+                                            {/* Static SVG for the play button to ensure no distortion */}
+                                            <svg width="32" height="32" viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M5 3L19 12L5 21V3Z" />
+                                            </svg>
+                                        </div>
+                                    </div>
+                                </a>
+                            ))}
+                        </div>
+                    </section>
+
+                    {/* SECTION 5: Case Studies */}
+                    <section className="section-block text-center">
+                        <SectionTitle>Industry Specific Case Studies</SectionTitle>
+                        <p className="text-xl text-slate-700 mb-12 max-w-3xl mx-auto text-center">BigChange is trusted by many businesses in your industry specifically. Here are some relevant success stories:</p>
+                        <div className="grid md:grid-cols-3 gap-8">
+                            {caseStudies.map((study, i) => (
+                                <a key={i} href={study.url} target="_blank" className="bg-white rounded-[2.5rem] overflow-hidden shadow-xl group border border-slate-200 block text-center pb-8 hover:shadow-2xl transition-all">
+                                    <div className="aspect-[16/10] overflow-hidden mb-6">
+                                        <img src={study.thumb} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" alt={study.title} />
+                                    </div>
+                                    <h4 className="font-bold text-slate-800 text-xl px-6 mb-4 text-center">{study.title}</h4>
+                                    <div className="flex items-center justify-center gap-2 text-[#00abeb] font-black uppercase text-xs tracking-widest">
+                                        Read Story <LucideIcon name="ExternalLink" size={14} color="#00abeb" />
+                                    </div>
+                                </a>
+                            ))}
+                        </div>
+                    </section>
+
+                    {/* SECTION 6: Pricing */}
+                    <section className="section-block text-center">
+                        <SectionTitle>Value and Investment Proposition</SectionTitle>
+                        <p className="text-xl text-slate-700 mb-16 text-center">Simple, transparent pricing designed to scale with your business:</p>
+                        
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-20">
+                            <div className="bg-white p-10 rounded-[3rem] shadow-xl flex flex-col items-center text-center">
+                                <LucideIcon name="ShieldCheck" size={56} color="#00abeb" className="mb-8" />
+                                <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest mb-4">Fixed monthly cost</h3>
+                                <div className="text-5xl font-black text-[#00173d] mb-6">£200<span className="text-base font-medium text-slate-400"> /mo</span></div>
+                                <p className="text-slate-500 text-base leading-relaxed">Covers setup, onboarding, and 24/7 UK-based support.</p>
+                            </div>
+                            <div className="bg-white p-10 rounded-[3rem] shadow-2xl flex flex-col items-center border-t-8 border-[#00abeb] transform md:scale-110 z-10 text-center">
+                                <LucideIcon name="Truck" size={56} color="#00abeb" className="mb-8" />
+                                <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest mb-4">Field user</h3>
+                                <div className="mb-6">
+                                    <div className="pricing-cross text-2xl font-bold mb-1 italic opacity-50">£79</div>
+                                    <div className="text-5xl font-black text-[#00173d]">£45<span className="text-base font-medium text-slate-400"> /mo</span></div>
+                                </div>
+                                <p className="text-slate-500 text-base leading-relaxed">Includes JobWatch App and hardwired tracking.</p>
+                            </div>
+                            <div className="bg-white p-10 rounded-[3rem] shadow-xl flex flex-col items-center text-center">
+                                <LucideIcon name="Users" size={56} color="#00abeb" className="mb-8" />
+                                <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest mb-4">Office user</h3>
+                                <div className="mb-6">
+                                    <div className="pricing-cross text-2xl font-bold mb-1 italic opacity-50">£79</div>
+                                    <div className="text-5xl font-black text-[#00173d]">£45<span className="text-base font-medium text-slate-400"> /mo</span></div>
+                                </div>
+                                <p className="text-slate-500 text-base leading-relaxed">Full access to CRM, scheduling, and finance tools.</p>
+                            </div>
+                        </div>
+
+                        <div className="bg-white p-12 rounded-[3rem] shadow-inner border border-slate-100 text-center">
+                            <SectionTitle>Quantify Your Savings</SectionTitle>
+                            <p className="text-xl font-medium text-slate-700 mb-10 text-center">Use our interactive ROI calculator based on real BigChange user data:</p>
+                            <div className="rounded-3xl overflow-hidden border border-slate-200 shadow-2xl h-[850px] bg-slate-50 calc-wrapper mx-auto w-full">
+                                <iframe 
+                                    src="https://arabismail-cpu.github.io/costsavingscalc/"
+                                    className="w-full h-full border-none"
+                                    title="ROI Calculator"
+                                ></iframe>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* SECTION 7: Contact Card */}
+                    <section className="section-block text-center">
+                        <SectionTitle>Get in Touch</SectionTitle>
+                        <p className="text-xl text-slate-800 mb-12 max-w-2xl mx-auto font-medium leading-relaxed text-center">
+                            We are excited to help Kelly Plant Hire take the next step in its digital journey. Reach out directly for any further questions.
+                        </p>
+                        
+                        <div className="max-w-lg mx-auto">
+                            <div className="bg-[#00173d] p-12 rounded-[3.5rem] text-white text-center flex flex-col items-center shadow-2xl relative overflow-hidden mx-auto">
+                                <div className="absolute top-0 right-0 w-48 h-48 bg-[#00abeb] rounded-full blur-[80px] opacity-20 -mr-24 -mt-24"></div>
+                                
+                                <div className="w-24 h-24 rounded-full overflow-hidden mb-8 border-4 border-[#00abeb]/30 mx-auto shadow-xl bg-slate-800 flex items-center justify-center">
+                                    <img 
+                                        src={profilePic} 
+                                        alt="Arab Ismail" 
+                                        className="w-full h-full object-cover"
+                                        onError={(e) => {
+                                            e.target.style.display = 'none';
+                                            e.target.parentElement.innerHTML = '<div class="text-[#00abeb] font-bold text-2xl">AI</div>';
+                                        }}
+                                    />
+                                </div>
+                                
+                                <p className="text-xs font-black uppercase tracking-[0.4em] text-[#00abeb] mb-4 text-center">Account Executive</p>
+                                <h4 className="text-4xl font-black mb-10 tracking-tight text-center">Arab Ismail</h4>
+                                
+                                <div className="space-y-6 w-full text-center">
+                                    <a href="tel:07495560046" className="flex items-center justify-center gap-4 hover:text-[#00abeb] transition-all py-5 px-8 bg-white/5 rounded-2xl border border-white/5 hover:border-[#00abeb]/50 text-xl font-bold mx-auto w-full">
+                                        <LucideIcon name="Phone" size={24} color="#00abeb" /> 07495 560046
+                                    </a>
+                                    <a href="mailto:arab.ismail@bigchange.com" className="flex items-center justify-center gap-4 hover:text-[#00abeb] transition-all py-5 px-8 bg-white/5 rounded-2xl border border-white/5 hover:border-[#00abeb]/50 text-xl font-bold mx-auto w-full">
+                                        <LucideIcon name="Mail" size={24} color="#00abeb" /> <span className="break-all text-center">arab.ismail@bigchange.com</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <footer className="text-center text-slate-400 text-xs tracking-widest uppercase py-10">
+                        <p>© 2024 BigChange • UK-Based Support • Platinum Sage Partner</p>
+                    </footer>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
